@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Purity — উৎপাদন ও ব্যবসা ব্যবস্থাপনা</title>
+<meta name="theme-color" content="#0F2A33">
+<meta name="description" content="কাঁচামাল ক্রয়, উৎপাদন, স্টক, বিক্রয়, পার্টির বকেয়া ও লাভ-লোকসানের হিসাব">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Purity">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Tiro+Bangla&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#12303A;--ink2:#52696F;--bg:#F2F6F6;--panel:#fff;--line:#D5E0E2;--brine:#1D5C8A;--brine2:#E3EEF6;--soda:#2E8B6E;--amber:#C9822B;--red:#B3382F;--rail:#0F2A33}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Hind Siliguri','Noto Sans Bengali','Kalpurush',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:'Tiro Bangla','Noto Serif Bengali',serif;font-weight:400;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+#app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--rail);color:#CFE2E6;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;color:#fff}
+.brand i{width:30px;height:34px;background:linear-gradient(135deg,#8FC4E8,#fff);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);flex:none}
+.brand b{font-family:'Tiro Bangla',serif;font-weight:400;font-size:21px;line-height:1.1}
+.brand small{display:block;color:#8FB0B8;font-size:12px}
+nav a{display:block;padding:9px 12px;border-radius:6px;color:#CFE2E6;text-decoration:none;cursor:pointer;margin-bottom:2px}
+nav a:hover{background:#1B4350}
+nav a.on{background:#fff;color:var(--ink);font-weight:600}
+.me{margin-top:16px;padding:10px 12px;border-top:1px solid #27505C;font-size:13px;color:#8FB0B8}
+.me button{margin-top:6px;background:none;border:1px solid #3A6572;color:#CFE2E6;border-radius:6px;padding:4px 10px;cursor:pointer}
+main{padding:22px 26px 60px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.top h2{font-size:28px}
+.btn{background:var(--brine);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:500}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:#fff;color:var(--brine);border:1px solid var(--brine)}
+.btn.soda{background:var(--soda)}
+.btn.red{background:#fff;color:var(--red);border:1px solid var(--red)}
+.btn.sm{padding:3px 9px;font-size:13px}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:18px}
+.panel h3{font-size:20px;margin-bottom:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--brine);padding:12px 14px;border-radius:4px 8px 8px 4px}
+.tile.g{border-left-color:var(--soda)}.tile.a{border-left-color:var(--amber)}.tile.r{border-left-color:var(--red)}
+.tile span{display:block;color:var(--ink2);font-size:13px}
+.tile b{font-family:'Tiro Bangla',serif;font-weight:400;font-size:27px;display:block;margin-top:2px}
+.tile small{color:var(--ink2)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+th{background:#EAF1F2;font-weight:600}
+td.n,th.n{text-align:right}
+tfoot td{font-weight:600;background:#F6FAFA}
+.neg{color:var(--red)}.pos{color:var(--soda)}
+.field{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.field label{font-size:13px;color:var(--ink2)}
+input,select,textarea{border:1px solid #B9C9CC;border-radius:6px;padding:7px 9px;background:#fff;width:100%;min-width:0}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 12px}
+.lr{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;align-items:start;margin-bottom:6px}
+.lr.p{grid-template-columns:2fr 1fr 1.4fr auto}
+.lr.m{grid-template-columns:1.6fr .8fr .8fr .8fr .5fr auto}
+.sum{background:var(--brine2);border-radius:8px;padding:12px 14px;margin-top:8px}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+.sum .big{font-weight:600;border-top:1px solid #B5CFE2;margin-top:4px;padding-top:6px}
+.warn{background:#FFF4E1;border:1px solid #E7C58B;color:#7B4E10;border-radius:6px;padding:8px 10px;margin:6px 0;font-size:14px}
+.bad{background:#FCEBE9;border-color:#E2A9A3;color:#8E2A22}
+.ok{background:#E7F5EF;border-color:#A6D3C2;color:#1E6A51}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 12px;cursor:pointer}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#modal{position:fixed;inset:0;background:rgba(10,30,36,.55);display:none;align-items:flex-start;justify-content:center;padding:20px 10px;overflow:auto;z-index:50}
+#modal.open{display:flex}
+.mbox{background:#fff;border-radius:10px;width:100%;max-width:820px;padding:18px 20px;margin:auto 0}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.mhead h3{font-size:22px}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;z-index:99;display:none}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+#login .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px;width:100%;max-width:360px}
+#login h1{font-size:30px;margin-bottom:4px}
+#printArea{display:none}
+.inv h2{font-size:26px}.inv .meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0}
+.muted{color:var(--ink2)}
+@media(max-width:820px){
+ #app{grid-template-columns:1fr}
+ aside{position:static;height:auto;padding:10px}
+ nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px}
+ nav a{white-space:nowrap;margin:0}
+ .me{display:none}
+ main{padding:14px 12px 60px}
+ .lr,.lr.p{grid-template-columns:1fr 1fr}
+ .lr.m{grid-template-columns:1fr 1fr 1fr}
+}
+@media print{
+ body>*:not(#printArea){display:none!important}
+ #printArea{display:block!important;padding:10px}
+ body{background:#fff}
+ td,th{white-space:normal!important}
+ th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div id="login" class="hide">
+ <div class="box">
+  <h1 id="lgName">Purity</h1>
+  <p class="muted" style="margin-top:0">উৎপাদন ও ব্যবসা ব্যবস্থাপনা</p>
+  <div class="field"><label>ইউজারনেম</label><input id="lgUser" autocomplete="username"></div>
+  <div class="field"><label>পাসওয়ার্ড</label><input id="lgPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+  <button class="btn" style="width:100%" onclick="doLogin()">প্রবেশ করুন</button>
+  <p class="muted" style="font-size:13px;margin-bottom:0">প্রথমবার: ইউজারনেম <b>admin</b>, পাসওয়ার্ড <b>admin123</b>। প্রবেশের পর সেটিংসে গিয়ে পাসওয়ার্ড বদলে নিন।</p>
+ </div>
+</div>
+
+<div id="app" class="hide">
+ <aside>
+  <div class="brand"><i></i><div><b id="brandName">Purity</b><small>উৎপাদন ও হিসাব</small></div></div>
+  <nav id="nav"></nav>
+  <div class="me"><div id="meName"></div><button id="installBtn" class="hide" onclick="installApp()" style="display:block;width:100%;margin-bottom:6px">📲 অ্যাপ ইনস্টল করুন</button><button onclick="logout()">লগআউট</button></div>
+ </aside>
+ <main id="main"></main>
+</div>
+
+<div id="modal"><div class="mbox"><div class="mhead"><h3 id="modalTitle"></h3><button class="btn alt sm" onclick="closeModal()">বন্ধ করুন</button></div><div id="modalBody"></div><div class="mfoot"><button class="btn alt" onclick="closeModal()">বাতিল</button><button class="btn" id="modalOk">সংরক্ষণ</button></div></div></div>
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+/* ============ ডেটা ============ */
+const KEY='purity_pims_v1';
+const mem={};
+let storageOK=true;
+const store={
+ get(){try{return localStorage.getItem(KEY)}catch(e){storageOK=false;return mem.v||null}},
+ set(v){mem.v=v;try{localStorage.setItem(KEY,v)}catch(e){storageOK=false}}
+};
+const uid=()=>Math.random().toString(36).slice(2,10);
+function defaults(){
+ const sz=()=>[15,40,100,200,450].map(g=>({g,price:0}));
+ return{
+  settings:{company:'Purity',address:'',phone:''},
+  users:[{id:'u1',name:'অ্যাডমিন',username:'admin',password:'admin123',role:'admin'}],
+  materials:[{id:'m1',name:'টেস্টিং সল্ট'},{id:'m2',name:'নরমাল লবণ'},{id:'m3',name:'বেকিং সোডা'},{id:'m4',name:'বেকিং পাউডার'},{id:'m5',name:'ইস্ট'}],
+  products:[{id:'p1',name:'টেস্টিং সল্ট',sizes:sz()},{id:'p2',name:'বিট লবণ',sizes:sz()},{id:'p3',name:'খাবার সোডা',sizes:sz()},{id:'p4',name:'বেকিং পাউডার',sizes:sz()},{id:'p5',name:'ইস্ট',sizes:sz()}],
+  purchases:[],supPays:[],deposits:[],batches:[],parties:[],sales:[],payments:[],expenses:[],adjust:[],formulas:[],
+  mix:{name:'টেস্টিং সল্ট',size:450,cur:140,targets:'100,110',pack:0,other:0,batchPk:1000,margin:15,
+   rows:[{mat:'m1',cost:0,pct:33.33,max:'',bal:false},{mat:'m2',cost:0,pct:0,max:'',bal:true}]},
+  seq:{batch:0,inv:0}
+ };
+}
+let DB;
+try{DB=JSON.parse(store.get())}catch(e){}
+if(!DB||!DB.settings)DB=defaults();
+function migrate(){
+ if(!DB.deposits)DB.deposits=[];
+ const abc=['p1a','p1b','p1c'];
+ const usedAny=id=>DB.batches.some(b=>b.pid===id)||DB.sales.some(x=>x.lines.some(l=>l.pid===id))||DB.adjust.some(x=>x.pid===id);
+ if(!DB.mig2){
+  DB.mig2=true;
+  DB.products=DB.products.filter(p=>!abc.includes(p.id)||usedAny(p.id));
+  const p1=DB.products.find(p=>p.id==='p1');
+  if(p1&&!usedAny('p1')) p1.sizes=p1.sizes.filter(s=>!same(s.g,450));
+  else if(p1){const u=DB.batches.some(b=>b.pid==='p1'&&same(b.size,450))||DB.sales.some(x=>x.lines.some(l=>l.pid==='p1'&&same(l.size,450)))||DB.adjust.some(x=>x.pid==='p1'&&same(x.size,450));if(!u)p1.sizes=p1.sizes.filter(s=>!same(s.g,450))}
+ }
+ DB.products.forEach(p=>{if(!abc.includes(p.id))[15,40].forEach(g=>{if(!p.sizes.some(s=>same(s.g,g)))p.sizes.push({g,price:0})})});
+ const p1=DB.products.find(p=>p.id==='p1');
+ if(p1)['450A','450B','450C'].forEach(g=>{if(!p1.sizes.some(s=>same(s.g,g)))p1.sizes.push({g,price:0})});
+}
+function save(){store.set(JSON.stringify(DB))}
+
+/* ============ সহায়ক ============ */
+const $=s=>document.querySelector(s);
+const bnd=s=>String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const bn=(n,d)=>{n=Number(n)||0;if(d===undefined)d=Math.abs(n%1)>0.004?2:0;return n.toLocaleString('bn-BD',{minimumFractionDigits:d,maximumFractionDigits:d})};
+const tk=n=>'৳ '+bn(n);
+const num=v=>parseFloat(v)||0;
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const byId=(a,id)=>a.find(x=>x.id===id)||{};
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const fd=s=>s?bnd(s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4)):'';
+const pad=(n,l)=>String(n).padStart(l,'0');
+const val=id=>{const e=document.getElementById(id);return e?e.value:''};
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
+function modal(title,body,ok,okText){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modal').classList.add('open');window._ok=ok;const b=$('#modalOk');b.style.display=ok?'':'none';b.textContent=okText||'সংরক্ষণ'}
+function closeModal(){$('#modal').classList.remove('open')}
+$('#modalOk').onclick=()=>{if(window._ok&&window._ok()!==false)closeModal()};
+function printHTML(html){$('#printArea').innerHTML=html;window.print()}
+function tbl(heads,rows,foot,numCols){
+ numCols=numCols||[];
+ const th=heads.map((h,i)=>`<th class="${numCols.includes(i)?'n':''}">${h}</th>`).join('');
+ const tr=rows.length?rows.map(r=>'<tr>'+r.map((c,i)=>`<td class="${numCols.includes(i)?'n':''}">${c}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${heads.length}" class="muted">কোনো তথ্য নেই</td></tr>`;
+ const tf=foot?'<tfoot><tr>'+foot.map((c,i)=>`<td class="${numCols.includes(i)?'n':''}">${c}</td>`).join('')+'</tr></tfoot>':'';
+ return `<div class="tw"><table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody>${tf}</table></div>`;
+}
+const field=(l,h)=>`<div class="field"><label>${l}</label>${h}</div>`;
+const opts=(arr,sel,ph)=>(ph?`<option value="">${ph}</option>`:'')+arr.map(([v,t])=>`<option value="${esc(v)}" ${String(sel)===String(v)?'selected':''}>${esc(t)}</option>`).join('');
+const adm=()=>ME&&ME.role==='admin';
+const same=(a,b)=>String(a)===String(b);
+const szv=x=>/^[\d.]+$/.test(String(x))?+x:String(x);
+const szl=x=>{const t=String(x),gr=t.replace(/^[\d.]+/,'');return bnd(parseFloat(t))+' গ্রাম'+(gr?' ('+gr+')':'')};
+const szSort=(a,b)=>parseFloat(a.g)-parseFloat(b.g)||String(a.g).localeCompare(String(b.g));
+function delRec(coll,id,after){if(!confirm('এই এন্ট্রি মুছে ফেলবেন? এটি ফেরত আনা যাবে না।'))return;DB[coll]=DB[coll].filter(x=>x.id!==id);save();render();if(after)after()}
+
+/* ============ হিসাব ============ */
+const matName=id=>byId(DB.materials,id).name||'—';
+const matPurchased=id=>sum(DB.purchases.filter(p=>p.mat===id),p=>p.kg);
+const matUsed=id=>sum(DB.batches,b=>sum(b.ings.filter(i=>i.mat===id),i=>i.kg));
+const matStock=id=>matPurchased(id)-matUsed(id);
+function matAvg(id){const ps=DB.purchases.filter(p=>p.mat===id);const kg=sum(ps,p=>p.kg);return kg?sum(ps,p=>p.total+p.transport)/kg:0}
+const prodName=id=>byId(DB.products,id).name||'—';
+const packProduced=(pid,g)=>sum(DB.batches.filter(b=>b.pid===pid&&same(b.size,g)),b=>b.packets);
+const packSold=(pid,g)=>sum(DB.sales,s=>sum(s.lines.filter(l=>l.pid===pid&&same(l.size,g)),l=>l.qty));
+const packAdj=(pid,g)=>sum(DB.adjust.filter(a=>a.pid===pid&&same(a.size,g)),a=>a.qty);
+const packStock=(pid,g)=>packProduced(pid,g)-packSold(pid,g)+packAdj(pid,g);
+function packCost(pid,g){const bs=DB.batches.filter(b=>b.pid===pid&&same(b.size,g));const n=sum(bs,b=>b.packets);return n?sum(bs,b=>b.totalCost)/n:0}
+function stockRows(){const r=[];DB.products.forEach(p=>p.sizes.slice().sort(szSort).forEach(s=>{const st=packStock(p.id,s.g),c=packCost(p.id,s.g);r.push({pid:p.id,name:p.name,g:s.g,price:s.price,stock:st,cost:c,value:st*c})}));return r}
+const partyName=id=>id?(byId(DB.parties,id).name||'—'):'নগদ ক্রেতা';
+const partyBal=id=>num(byId(DB.parties,id).opening)+sum(DB.sales.filter(s=>s.party===id),s=>s.total-s.paid)-sum(DB.payments.filter(x=>x.party===id),x=>x.amount);
+const saleCogs=s=>sum(s.lines,l=>l.qty*l.cost);
+function suppliers(){const m={};DB.purchases.forEach(p=>{m[p.sup]=(m[p.sup]||0)+p.total+p.transport-p.paid});DB.supPays.forEach(x=>{m[x.sup]=(m[x.sup]||0)-x.amount});return m}
+function cashLines(){
+ const L=[];
+ DB.sales.forEach(s=>{if(s.paid)L.push({d:s.date,desc:'বিক্রয় নগদ — '+s.no+' ('+partyName(s.party)+')',in:s.paid,out:0})});
+ DB.payments.forEach(x=>L.push({d:x.date,desc:'পার্টি থেকে জমা — '+partyName(x.party),in:x.amount,out:0}));
+ DB.purchases.forEach(p=>{if(p.paid)L.push({d:p.date,desc:'কাঁচামাল ক্রয় — '+p.sup+' ('+matName(p.mat)+')',in:0,out:p.paid})});
+ DB.supPays.forEach(x=>L.push({d:x.date,desc:'সাপ্লায়ার পরিশোধ — '+x.sup,in:0,out:x.amount}));
+ DB.deposits.forEach(x=>L.push({d:x.date,desc:'জমা — '+x.cat+(x.note?' ('+x.note+')':''),in:x.amount,out:0}));
+ DB.expenses.forEach(x=>L.push({d:x.date,desc:'খরচ — '+x.cat+(x.note?' ('+x.note+')':''),in:0,out:x.amount}));
+ return L.sort((a,b)=>a.d.localeCompare(b.d));
+}
+
+/* ============ লগইন ============ */
+let ME=null;
+function boot(){
+ $('#lgName').textContent=DB.settings.company;
+ let s=null;try{s=sessionStorage.getItem('purity_me')}catch(e){}
+ if(s){ME=DB.users.find(u=>u.id===s)||null}
+ if(ME){$('#login').classList.add('hide');$('#app').classList.remove('hide');render()}
+ else{$('#login').classList.remove('hide');$('#app').classList.add('hide')}
+}
+function doLogin(){
+ const u=DB.users.find(x=>x.username===val('lgUser').trim()&&x.password===val('lgPass'));
+ if(!u)return toast('ইউজারনেম বা পাসওয়ার্ড ভুল');
+ ME=u;try{sessionStorage.setItem('purity_me',u.id)}catch(e){}
+ boot();
+}
+function logout(){ME=null;try{sessionStorage.removeItem('purity_me')}catch(e){}$('#lgPass').value='';boot()}
+
+/* ============ রাউটার ============ */
+const PAGES={
+ dash:{t:'ড্যাশবোর্ড',f:pDash,r:['admin','employee']},
+ buy:{t:'কাঁচামাল ক্রয়',f:pBuy,r:['admin','employee']},
+ prod:{t:'প্রোডাকশন',f:pProd,r:['admin','employee']},
+ mix:{t:'মিক্সিং ক্যালকুলেটর',f:pMix,r:['admin']},
+ stock:{t:'প্যাকেট ও স্টক',f:pStock,r:['admin','employee']},
+ parties:{t:'পার্টি',f:pParties,r:['admin','employee']},
+ sales:{t:'বিক্রয়',f:pSales,r:['admin','employee']},
+ cash:{t:'খরচ ও ক্যাশবুক',f:pCash,r:['admin']},
+ reports:{t:'রিপোর্ট',f:pReports,r:['admin']},
+ settings:{t:'সেটিংস',f:pSettings,r:['admin']}
+};
+let cur='dash';
+function go(p){cur=p;render();window.scrollTo(0,0)}
+function render(){
+ if(!ME)return;
+ if(!PAGES[cur]||!PAGES[cur].r.includes(ME.role))cur='dash';
+ $('#brandName').textContent=DB.settings.company;
+ $('#meName').textContent=ME.name+' ('+(ME.role==='admin'?'অ্যাডমিন':'কর্মচারী')+')';
+ $('#nav').innerHTML=Object.entries(PAGES).filter(([k,p])=>p.r.includes(ME.role)).map(([k,p])=>`<a class="${k===cur?'on':''}" onclick="go('${k}')">${p.t}</a>`).join('');
+ const warn=storageOK?'':'<div class="warn">এই পরিবেশে ব্রাউজার স্টোরেজ বন্ধ — ডেটা শুধু এই সেশনে থাকবে। ফাইলটি ডাউনলোড করে নিজের ব্রাউজারে খুললে ডেটা সংরক্ষিত থাকবে। সেটিংস থেকে ব্যাকআপও নিতে পারেন।</div>';
+ $('#main').innerHTML=warn+PAGES[cur].f();
+ if(PAGES[cur].after)PAGES[cur].after();
+ if(cur==='mix')mixCalc();
+}
+
+/* ============ ১. ড্যাশবোর্ড ============ */
+function pDash(){
+ const a=adm();
+ const purchase=sum(DB.purchases,p=>p.total+p.transport),sales=sum(DB.sales,s=>s.total);
+ const rows=stockRows();
+ const fg=sum(rows,r=>r.value),raw=sum(DB.materials,m=>matStock(m.id)*matAvg(m.id));
+ const made=sum(DB.batches,b=>b.packets),sold=sum(DB.sales,s=>sum(s.lines,l=>l.qty));
+ const due=sum(DB.parties,p=>Math.max(0,partyBal(p.id)));
+ const exp=sum(DB.expenses,e=>e.amount),cogs=sum(DB.sales,saleCogs);
+ const cash=sum(cashLines(),l=>l.in-l.out);
+ const T=(l,v,c,s)=>`<div class="tile ${c||''}"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+ const dueList=DB.parties.map(p=>({n:p.name,b:partyBal(p.id)})).filter(x=>x.b>0).sort((x,y)=>y.b-x.b).slice(0,5);
+ const low=DB.materials.map(m=>({n:m.name,s:matStock(m.id)})).filter(x=>x.s<=0&&DB.purchases.length);
+ return `<div class="top"><h2>ড্যাশবোর্ড</h2><span class="muted">${fd(today())}</span></div>
+ <div class="tiles">
+  ${a?T('মোট ক্রয়',tk(purchase)):''}
+  ${T('মোট বিক্রয়',tk(sales),'g')}
+  ${a?T('বর্তমান স্টকের মূল্য',tk(fg+raw),'',`তৈরি পণ্য ${tk(fg)} + কাঁচামাল ${tk(raw)}`):''}
+  ${T('মোট উৎপাদন',bn(made)+' প্যাকেট')}
+  ${T('মোট বিক্রয়',bn(sold)+' প্যাকেট','g')}
+  ${T('মোট বকেয়া',tk(due),'r')}
+  ${a?T('মোট খরচ',tk(exp),'a','অন্যান্য ব্যবসায়িক খরচ'):''}
+  ${a?T('আনুমানিক লাভ',tk(sales-cogs-exp),sales-cogs-exp<0?'r':'g','বিক্রয় − পণ্যের খরচ − অন্যান্য খরচ'):''}
+  ${a?T('ক্যাশ ব্যালেন্স',tk(cash)):''}
+ </div>
+ <div class="g2" style="gap:18px;display:grid">
+  <div class="panel"><h3>সর্বোচ্চ বকেয়া (৫ জন)</h3>${tbl(['পার্টি','বকেয়া'],dueList.map(x=>[esc(x.n),tk(x.b)]),null,[1])}</div>
+  <div class="panel"><h3>তৈরি পণ্যের স্টক</h3>${tbl(['পণ্য','সাইজ','স্টক'],rows.filter(r=>r.stock!==0).map(r=>[esc(r.name),szl(r.g),bn(r.stock)]),null,[2])}</div>
+ </div>
+ ${low.length?`<div class="warn">কাঁচামালের স্টক শেষ/নেগেটিভ: ${low.map(x=>esc(x.n)).join(', ')}</div>`:''}`;
+}
+
+/* ============ ২. কাঁচামাল ক্রয় ============ */
+function pBuy(){
+ const a=adm();
+ const sup=suppliers();
+ const raw=DB.materials.map(m=>[esc(m.name),bn(matPurchased(m.id),3)+' কেজি',bn(matUsed(m.id),3)+' কেজি',`<b>${bn(matStock(m.id),3)} কেজি</b>`,tk(matAvg(m.id)),tk(matStock(m.id)*matAvg(m.id))]);
+ const list=DB.purchases.slice().sort((x,y)=>y.date.localeCompare(x.date)).map(p=>[fd(p.date),esc(p.sup),esc(matName(p.mat)),bn(p.kg,3),tk(p.rate),tk(p.total),tk(p.transport),tk(p.paid),`<span class="${p.total+p.transport-p.paid>0?'neg':''}">${tk(p.total+p.transport-p.paid)}</span>`,`<button class="btn alt sm" onclick="purPrint('${p.id}')">প্রিন্ট</button>`+(a?` <button class="btn alt sm" onclick="buyForm('${p.id}')">এডিট</button> <button class="btn red sm" onclick="delRec('purchases','${p.id}')">মুছুন</button>`:'')]);
+ return `<div class="top"><h2>কাঁচামাল ক্রয়</h2><div class="row"><button class="btn" onclick="buyForm()">+ নতুন ক্রয়</button><button class="btn alt" onclick="supPayForm()">সাপ্লায়ার পরিশোধ</button><button class="btn alt" onclick="matForm()">+ নতুন কাঁচামাল</button><button class="btn alt" onclick="printHTML(purListHTML())">তালিকা প্রিন্ট / PDF</button></div></div>
+ <div class="panel"><h3>কাঁচামালের স্টক</h3>${tbl(['কাঁচামাল','মোট ক্রয়','ব্যবহার','অবশিষ্ট','গড় দর/কেজি (পরিবহনসহ)','স্টকের মূল্য'],raw,null,[1,2,3,4,5])}</div>
+ <div class="panel"><h3>ক্রয়ের তালিকা</h3>${tbl(['তারিখ','সাপ্লায়ার','কাঁচামাল','কেজি','দর/কেজি','মোট দাম','পরিবহন','পরিশোধ','বাকি',''],list,null,[3,4,5,6,7,8])}</div>
+ <div class="panel"><h3>সাপ্লায়ারের কাছে বকেয়া</h3>${tbl(['সাপ্লায়ার','বকেয়া'],Object.entries(sup).map(([k,v])=>[esc(k),`<span class="${v>0?'neg':''}">${tk(v)}</span>`]),null,[1])}</div>`;
+}
+function supList(){return `<datalist id="supl">${Object.keys(suppliers()).map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`}
+function buyForm(id){
+ const e=id?byId(DB.purchases,id):{date:today(),sup:'',mat:'',kg:'',rate:'',transport:0,paid:0};
+ modal(id?'ক্রয় এডিট':'নতুন কাঁচামাল ক্রয়',`${supList()}<div class="g2">
+ ${field('তারিখ',`<input type="date" id="b_d" value="${e.date}">`)}
+ ${field('সাপ্লায়ারের নাম',`<input id="b_s" list="supl" value="${esc(e.sup)}">`)}
+ ${field('কাঁচামাল',`<select id="b_m">${opts(DB.materials.map(m=>[m.id,m.name]),e.mat)}</select>`)}
+ ${field('কত কেজি',`<input type="number" step="any" id="b_kg" value="${e.kg}" oninput="buyCalc()" inputmode="decimal">`)}
+ ${field('প্রতি কেজির ক্রয়মূল্য (৳)',`<input type="number" step="any" id="b_r" value="${e.rate}" oninput="buyCalc()" inputmode="decimal">`)}
+ ${field('পরিবহন খরচ (৳)',`<input type="number" step="any" id="b_t" value="${e.transport}" oninput="buyCalc()" inputmode="decimal">`)}
+ ${field('কত টাকা পরিশোধ (৳)',`<input type="number" step="any" id="b_p" value="${e.paid}" oninput="buyCalc()" inputmode="decimal">`)}
+ </div><div class="sum" id="b_sum"></div>`,()=>{
+  const kg=num(val('b_kg')),r=num(val('b_r'));
+  if(!val('b_s').trim()||!val('b_m')||kg<=0)return toast('সাপ্লায়ার, কাঁচামাল ও কেজি দিন'),false;
+  const data={date:val('b_d'),sup:val('b_s').trim(),mat:val('b_m'),kg,rate:r,total:r2(kg*r),transport:num(val('b_t')),paid:num(val('b_p'))};
+  if(id){const old=Object.assign({},e);Object.assign(e,data);
+   if(matStock(old.mat)<-1e-9||matStock(data.mat)<-1e-9){Object.assign(e,old);return toast('এই পরিবর্তনে কাঁচামালের স্টক নেগেটিভ হয়ে যাবে (ইতিমধ্যে ব্যবহার হয়েছে)'),false}
+   toast('ক্রয় আপডেট হয়েছে')}
+  else{DB.purchases.push(Object.assign({id:uid()},data));toast('ক্রয় সংরক্ষিত হয়েছে')}
+  save();render();
+ },id?'আপডেট করুন':undefined);buyCalc();
+}
+function purHTML(id){
+ const p=byId(DB.purchases,id),tot=p.total+p.transport;
+ return `<div class="inv"><h2>${esc(DB.settings.company)}</h2><div class="muted">${esc(DB.settings.address)} ${esc(DB.settings.phone)}</div><h3 style="margin-top:12px">কাঁচামাল ক্রয় ভাউচার</h3>
+ <div class="meta"><div><b>সাপ্লায়ার: ${esc(p.sup)}</b></div><div>তারিখ: ${fd(p.date)}</div></div>
+ ${tbl(['কাঁচামাল','কেজি','দর/কেজি','মূল্য'],[[esc(matName(p.mat)),bn(p.kg,3),tk(p.rate),tk(p.total)]],null,[1,2,3])}
+ <div style="margin-left:auto;max-width:300px;margin-top:10px"><div class="sum"><div><span>মোট দাম</span><span>${tk(p.total)}</span></div><div><span>পরিবহন খরচ</span><span>${tk(p.transport)}</span></div><div class="big"><span>সর্বমোট</span><b>${tk(tot)}</b></div><div><span>পরিশোধ</span><span>${tk(p.paid)}</span></div><div><span>বাকি</span><b>${tk(tot-p.paid)}</b></div></div></div></div>`;
+}
+function purPrint(id){printHTML(purHTML(id))}
+function purListHTML(){
+ const L=DB.purchases.slice().sort((x,y)=>x.date.localeCompare(y.date));
+ return `<h2>${esc(DB.settings.company)}</h2><h3>কাঁচামাল ক্রয়ের তালিকা</h3><p class="muted">প্রিন্টের তারিখ: ${fd(today())}</p>`+tbl(['তারিখ','সাপ্লায়ার','কাঁচামাল','কেজি','দর/কেজি','মোট দাম','পরিবহন','পরিশোধ','বাকি'],L.map(p=>[fd(p.date),esc(p.sup),esc(matName(p.mat)),bn(p.kg,3),tk(p.rate),tk(p.total),tk(p.transport),tk(p.paid),tk(p.total+p.transport-p.paid)]),['মোট','','',bn(sum(L,p=>p.kg),3),'',tk(sum(L,p=>p.total)),tk(sum(L,p=>p.transport)),tk(sum(L,p=>p.paid)),tk(sum(L,p=>p.total+p.transport-p.paid))],[3,4,5,6,7,8]);
+}
+const r2=n=>Math.round(n*100)/100;
+function buyCalc(){const t=num(val('b_kg'))*num(val('b_r')),tr=num(val('b_t')),p=num(val('b_p'));$('#b_sum').innerHTML=`<div><span>মোট দাম</span><b>${tk(t)}</b></div><div><span>পরিবহনসহ মোট</span><b>${tk(t+tr)}</b></div><div class="big"><span>বাকি</span><b>${tk(t+tr-p)}</b></div>`}
+function supPayForm(){
+ const s=Object.entries(suppliers());
+ modal('সাপ্লায়ারকে পরিশোধ',`<div class="g2">${field('তারিখ',`<input type="date" id="sp_d" value="${today()}">`)}${field('সাপ্লায়ার',`<select id="sp_s">${opts(s.map(([k,v])=>[k,k+' (বাকি '+bn(v)+')']),'')}</select>`)}${field('টাকা (৳)',`<input type="number" step="any" id="sp_a">`)}</div>`,()=>{
+  if(!val('sp_s')||num(val('sp_a'))<=0)return toast('সাপ্লায়ার ও টাকার পরিমাণ দিন'),false;
+  DB.supPays.push({id:uid(),date:val('sp_d'),sup:val('sp_s'),amount:num(val('sp_a'))});save();render();
+ });
+}
+function matForm(){
+ modal('নতুন কাঁচামাল',field('কাঁচামালের নাম',`<input id="mf_n">`),()=>{const n=val('mf_n').trim();if(!n)return false;DB.materials.push({id:uid(),name:n});save();render()});
+}
+
+/* ============ ৩. প্রোডাকশন ============ */
+let PR={rows:[]};
+function avail(m){return matStock(m)+(PR.editId?sum(byId(DB.batches,PR.editId).ings.filter(i=>i.mat===m),i=>i.kg):0)}
+function pProd(){
+ const a=adm();
+ const list=DB.batches.slice().sort((x,y)=>y.date.localeCompare(x.date)||y.no.localeCompare(x.no)).map(b=>[`<b>${b.no}</b>`,fd(b.date),esc(prodName(b.pid)),szl(b.size),bn(b.packets),bn(b.rawKg,3)+' কেজি',a?tk(b.totalCost):'',a?tk(b.costPerPacket):'',`<button class="btn alt sm" onclick="batchView('${b.id}')">বিস্তারিত</button> <button class="btn alt sm" onclick="batchPrint('${b.id}')">প্রিন্ট</button>`+(a?` <button class="btn alt sm" onclick="prodForm('${b.id}')">এডিট</button> <button class="btn red sm" onclick="delRec('batches','${b.id}')">মুছুন</button>`:'')]);
+ return `<div class="top"><h2>প্রোডাকশন ম্যানেজমেন্ট</h2><div class="row"><button class="btn" onclick="prodForm()">+ নতুন উৎপাদন</button><button class="btn alt" onclick="printHTML(prodListHTML())">তালিকা প্রিন্ট / PDF</button></div></div>
+ <div class="panel">${tbl(['ব্যাচ নম্বর','তারিখ','পণ্য','প্যাকেট সাইজ','প্যাকেট','কাঁচামাল ব্যবহার',a?'মোট খরচ':'',a?'প্রতি প্যাকেট খরচ':'',''],list,null,[4,5,6,7])}</div>`;
+}
+function prodForm(id){
+ const E=id?byId(DB.batches,id):null;
+ PR={rows:E?E.ings.map(i=>({mat:i.mat,kg:i.kg})):[{mat:'',kg:''}],editId:id||null};
+ modal(E?'ব্যাচ এডিট — '+E.no:'নতুন উৎপাদন (ব্যাচ)',`<div class="g2">
+ ${field('তারিখ',`<input type="date" id="pr_d" value="${E?E.date:today()}">`)}
+ ${field('পণ্য',`<select id="pr_p" onchange="prProd()">${opts(DB.products.map(p=>[p.id,p.name]),E?E.pid:'','— বাছুন —')}</select>`)}
+ ${field('প্যাকেটের ওজন',`<select id="pr_s" onchange="prCalc()"></select>`)}
+ ${field('কতটি প্যাকেট তৈরি হলো',`<input type="number" id="pr_n" value="${E?E.packets:''}" oninput="prCalc()" inputmode="numeric">`)}
+ ${field('প্যাকেট ও লেবেল খরচ (প্রতি প্যাকেট ৳)',`<input type="number" step="any" id="pr_k" value="${E?r2(E.packCost/E.packets):0}" oninput="prCalc()" inputmode="decimal">`)}
+ ${field('অন্যান্য খরচ — শ্রমিক, বিদ্যুৎ ইত্যাদি (মোট ৳)',`<input type="number" step="any" id="pr_o" value="${E?E.otherCost:0}" oninput="prCalc()" inputmode="decimal">`)}
+ </div>
+ ${DB.formulas.length?field('সংরক্ষিত ফর্মুলা থেকে উপাদান বসান',`<select id="pr_f" onchange="prLoadF()">${opts(DB.formulas.map(f=>[f.id,f.name+' ('+bnd(f.size)+' গ্রাম)']),'','— ফর্মুলা বাছুন —')}</select>`):''}
+ <h3 style="font-size:18px;margin:6px 0">কাঁচামাল মিশ্রণ</h3><div id="pr_rows"></div>
+ <button class="btn alt sm" onclick="PR.rows.push({mat:'',kg:''});prRows()">+ কাঁচামাল যোগ</button>
+ <div class="sum" id="pr_sum"></div>
+ ${field('নোট',`<input id="pr_note" value="${esc(E?E.note:'')}">`).replace('class="field"','class="field" style="margin-top:10px"')}`,prSave,E?'আপডেট করুন':'উৎপাদন সংরক্ষণ');
+ if(E){prProd();$('#pr_s').value=String(E.size)}
+ prRows();prCalc();
+}
+function prProd(){const p=byId(DB.products,val('pr_p'));$('#pr_s').innerHTML=(p.sizes||[]).slice().sort(szSort).map(s=>`<option value="${s.g}">${szl(s.g)}</option>`).join('');prCalc()}
+function prRows(){
+ $('#pr_rows').innerHTML=PR.rows.map((r,i)=>`<div class="lr"><select onchange="prSet(${i},'mat',this.value)">${opts(DB.materials.map(m=>[m.id,m.name+' (স্টক '+bn(avail(m.id),2)+' কেজি)']),r.mat,'— কাঁচামাল —')}</select><input type="number" step="any" placeholder="কেজি" value="${r.kg}" oninput="prSet(${i},'kg',this.value)" inputmode="decimal"><span class="muted" id="ri${i}" style="padding-top:8px"></span><button class="btn red sm" onclick="PR.rows.splice(${i},1);prRows();prCalc()">✕</button></div>`).join('');
+ prCalc();
+}
+function prSet(i,f,v){PR.rows[i][f]=v;prCalc()}
+function prLoadF(){
+ const f=byId(DB.formulas,val('pr_f'));if(!f.id)return;
+ const g=num(val('pr_s'))||f.size,n=num(val('pr_n'));
+ if(!n)toast('আগে প্যাকেটের সংখ্যা দিন, তারপর ফর্মুলা বাছুন');
+ const pcts=formulaPcts(f.rows);
+ PR.rows=f.rows.map((r,i)=>({mat:r.mat,kg:Math.round(pcts[i]/100*g*n)/1000}));
+ prRows();
+}
+function prCalc(){
+ const n=num(val('pr_n')),g=num(val('pr_s')),pk=num(val('pr_k')),ot=num(val('pr_o'));
+ let rawKg=0,rawCost=0,msgs=[];
+ PR.rows.forEach((r,i)=>{const kg=num(r.kg),avg=r.mat?matAvg(r.mat):0;rawKg+=kg;rawCost+=kg*avg;const e=document.getElementById('ri'+i);if(e)e.textContent=r.mat?'দর '+tk(avg)+'/কেজি':'';
+  if(r.mat&&kg>avail(r.mat)+1e-9)msgs.push(matName(r.mat)+' — স্টকের চেয়ে বেশি ব্যবহার ('+bn(avail(r.mat),2)+' কেজি আছে)')});
+ const packCost=pk*n,total=rawCost+packCost+ot,outKg=n*g/1000;
+ const rem=DB.materials.filter(m=>PR.rows.some(r=>r.mat===m.id)).map(m=>`${esc(m.name)}: ${bn(avail(m.id)-sum(PR.rows.filter(r=>r.mat===m.id),r=>num(r.kg)),3)} কেজি`).join(' • ');
+ const el=$('#pr_sum');if(!el)return {rawKg,rawCost,total,n,g,msgs,pkTotal:packCost,ot};
+ el.innerHTML=`<div><span>মোট কাঁচামাল ব্যবহার</span><b>${bn(rawKg,3)} কেজি</b></div>
+ <div><span>কাঁচামালের খরচ</span><b>${tk(rawCost)}</b></div>
+ <div><span>প্যাকেট ও লেবেল খরচ</span><b>${tk(packCost)}</b></div>
+ <div><span>অন্যান্য খরচ</span><b>${tk(ot)}</b></div>
+ <div class="big"><span>উৎপাদনের মোট খরচ</span><b>${tk(total)}</b></div>
+ <div><span>প্রতি কেজি কাঁচামাল মিশ্রণের খরচ</span><b>${rawKg?tk(rawCost/rawKg):'—'}</b></div>
+ <div><span>প্রতি কেজি উৎপাদন খরচ (প্যাকেটসহ)</span><b>${outKg?tk(total/outKg):'—'}</b></div>
+ <div><span>প্রতি প্যাকেটের প্রকৃত উৎপাদন খরচ</span><b>${n?tk(total/n):'—'}</b></div>
+ <div><span>প্যাকেটে মোট ওজন</span><b>${bn(outKg,3)} কেজি</b></div>
+ <div><span>উৎপাদনের পর অবশিষ্ট কাঁচামাল</span><span>${rem||'—'}</span></div>`
+ +(n&&g&&rawKg&&Math.abs(rawKg-outKg)/outKg>0.02?`<div class="warn" style="margin-top:8px">কাঁচামালের ওজন (${bn(rawKg,3)} কেজি) আর প্যাকেটের মোট ওজন (${bn(outKg,3)} কেজি) মিলছে না — ${rawKg>outKg?'অপচয়':'ঘাটতি/অতিরিক্ত'} ${bn(Math.abs(rawKg-outKg),3)} কেজি।</div>`:'')
+ +msgs.map(m=>`<div class="warn bad" style="margin-top:8px">${esc(m)}</div>`).join('');
+ return {rawKg,rawCost,total,n,g,msgs,pkTotal:packCost,ot};
+}
+function prSave(){
+ const c=prCalc(),pid=val('pr_p');
+ if(!pid||!c.g||c.n<=0)return toast('পণ্য, ওজন ও প্যাকেটের সংখ্যা দিন'),false;
+ const ings=PR.rows.filter(r=>r.mat&&num(r.kg)>0).map(r=>({mat:r.mat,kg:num(r.kg),rate:matAvg(r.mat)}));
+ if(!ings.length)return toast('অন্তত একটি কাঁচামাল দিন'),false;
+ if(c.msgs.length)return toast('স্টকের চেয়ে বেশি কাঁচামাল ব্যবহার করা যাবে না'),false;
+ const d=val('pr_d');
+ const data={date:d,pid,size:szv(val('pr_s')),packets:c.n,ings,rawKg:c.rawKg,rawCost:c.rawCost,packCost:c.pkTotal,otherCost:c.ot,totalCost:c.total,costPerPacket:c.total/c.n,note:val('pr_note')};
+ if(PR.editId){
+  const b=byId(DB.batches,PR.editId),old=Object.assign({},b);Object.assign(b,data);
+  if(packStock(old.pid,old.size)<0||packStock(pid,data.size)<0){Object.assign(b,old);return toast('এই পরিবর্তনে তৈরি পণ্যের স্টক নেগেটিভ হবে (ইতিমধ্যে বিক্রি হয়েছে)'),false}
+  save();render();toast('ব্যাচ আপডেট হয়েছে');return;
+ }
+ DB.seq.batch++;
+ DB.batches.push(Object.assign({id:uid(),no:'B-'+d.slice(2,4)+d.slice(5,7)+d.slice(8,10)+'-'+pad(DB.seq.batch,3)},data));
+ save();render();toast('ব্যাচ সংরক্ষিত হয়েছে');
+}
+function batchBody(b){
+ const a=adm();
+ return `<p>${esc(prodName(b.pid))} — ${szl(b.size)} × ${bn(b.packets)} প্যাকেট | তারিখ ${fd(b.date)}</p>
+ ${tbl(['কাঁচামাল','কেজি',a?'দর/কেজি':'',a?'খরচ':''],b.ings.map(i=>[esc(matName(i.mat)),bn(i.kg,3),a?tk(i.rate):'',a?tk(i.kg*i.rate):'']),null,[1,2,3])}
+ ${a?`<div class="sum"><div><span>কাঁচামালের খরচ</span><b>${tk(b.rawCost)}</b></div><div><span>প্যাকেট ও লেবেল</span><b>${tk(b.packCost)}</b></div><div><span>অন্যান্য</span><b>${tk(b.otherCost)}</b></div><div class="big"><span>মোট খরচ</span><b>${tk(b.totalCost)}</b></div><div><span>প্রতি প্যাকেট</span><b>${tk(b.costPerPacket)}</b></div></div>`:''}${b.note?`<p class="muted">নোট: ${esc(b.note)}</p>`:''}`;
+}
+function batchHTML(id){const b=byId(DB.batches,id);return `<div class="inv"><h2>${esc(DB.settings.company)}</h2><h3 style="margin-top:8px">উৎপাদন ব্যাচ ${b.no}</h3>`+batchBody(b)+'</div>'}
+function batchPrint(id){printHTML(batchHTML(id))}
+function batchView(id){const b=byId(DB.batches,id);modal('ব্যাচ '+b.no,batchBody(b)+`<div class="mfoot"><button class="btn" onclick="batchPrint('${id}')">প্রিন্ট / PDF সেভ</button></div>`,null)}
+function prodListHTML(){
+ const a=adm(),L=DB.batches.slice().sort((x,y)=>x.date.localeCompare(y.date));
+ return `<h2>${esc(DB.settings.company)}</h2><h3>উৎপাদনের তালিকা</h3><p class="muted">প্রিন্টের তারিখ: ${fd(today())}</p>`+tbl(['ব্যাচ','তারিখ','পণ্য','সাইজ','প্যাকেট','কাঁচামাল (কেজি)',a?'মোট খরচ':'',a?'প্রতি প্যাকেট':''],L.map(b=>[b.no,fd(b.date),esc(prodName(b.pid)),szl(b.size),bn(b.packets),bn(b.rawKg,3),a?tk(b.totalCost):'',a?tk(b.costPerPacket):'']),['মোট','','','',bn(sum(L,b=>b.packets)),bn(sum(L,b=>b.rawKg),3),a?tk(sum(L,b=>b.totalCost)):'',''],[4,5,6,7]);
+}
+
+/* ============ ৪. মিক্সিং ক্যালকুলেটর ============ */
+function formulaPcts(rows){
+ const fixed=sum(rows.filter(r=>!r.bal),r=>num(r.pct));
+ return rows.map(r=>r.bal?Math.max(0,100-fixed):num(r.pct));
+}
+function pMix(){
+ const M=DB.mix;
+ const rows=M.rows.map((r,i)=>`<div class="lr m">
+  <select onchange="mixRow(${i},'mat',this.value);mixCostFill(${i})">${opts(DB.materials.map(m=>[m.id,m.name]),r.mat,'— উপাদান —')}</select>
+  <input type="number" step="any" id="mx_pct${i}" placeholder="%" value="${r.bal?'':r.pct}" ${r.bal?'disabled':''} oninput="mixRow(${i},'pct',this.value)" inputmode="decimal">
+  <input type="number" step="any" id="mx_cost${i}" placeholder="দর/কেজি" value="${r.cost||''}" oninput="mixRow(${i},'cost',this.value)" inputmode="decimal">
+  <input type="number" step="any" placeholder="সর্বোচ্চ %" value="${r.max}" oninput="mixRow(${i},'max',this.value)" inputmode="decimal">
+  <label style="display:flex;gap:4px;align-items:center;padding-top:8px"><input type="checkbox" style="width:auto" ${r.bal?'checked':''} onchange="mixBal(${i},this.checked)">ব্যালেন্স</label>
+  <button class="btn red sm" onclick="DB.mix.rows.splice(${i},1);save();render()">✕</button></div>`).join('');
+ const fl=DB.formulas.map(f=>`<tr><td>${esc(f.name)}</td><td>${bnd(f.size)} গ্রাম</td><td><button class="btn alt sm" onclick="mixLoad('${f.id}')">লোড</button> <button class="btn red sm" onclick="delRec('formulas','${f.id}')">মুছুন</button></td></tr>`).join('');
+ return `<div class="top"><h2>মিক্সিং ক্যালকুলেটর</h2></div>
+ <div class="panel"><h3>প্যাকেট ও দাম</h3><div class="g2">
+  ${field('ফর্মুলার নাম',`<input value="${esc(M.name)}" oninput="DB.mix.name=this.value;save()">`)}
+  ${field('প্যাকেটের ওজন (গ্রাম)',`<input type="number" value="${M.size}" oninput="DB.mix.size=num(this.value);mixCalc()" inputmode="decimal">`)}
+  ${field('বর্তমান মূল্য (৳)',`<input type="number" value="${M.cur}" oninput="DB.mix.cur=num(this.value);mixCalc()" inputmode="decimal">`)}
+  ${field('টার্গেট মূল্য (কমা দিয়ে একাধিক)',`<input value="${esc(M.targets)}" oninput="DB.mix.targets=this.value;mixCalc()">`)}
+  ${field('প্যাকেট ও লেবেল খরচ (প্রতি প্যাকেট ৳)',`<input type="number" step="any" value="${M.pack}" oninput="DB.mix.pack=num(this.value);mixCalc()" inputmode="decimal">`)}
+  ${field('অন্যান্য খরচ (প্রতি প্যাকেট ৳)',`<input type="number" step="any" value="${M.other}" oninput="DB.mix.other=num(this.value);mixCalc()" inputmode="decimal">`)}
+  ${field('কাঙ্ক্ষিত লাভের হার (বিক্রয়মূল্যের %)',`<input type="number" step="any" value="${M.margin}" oninput="DB.mix.margin=num(this.value);mixCalc()" inputmode="decimal">`)}
+  ${field('ব্যাচে প্যাকেট সংখ্যা',`<input type="number" value="${M.batchPk}" oninput="DB.mix.batchPk=num(this.value);mixCalc()" inputmode="numeric">`)}
+ </div></div>
+ <div class="panel"><h3>উপাদান ও অনুপাত</h3>
+  <div class="lr m muted" style="font-size:13px"><span>উপাদান</span><span>অনুপাত %</span><span>দর/কেজি ৳</span><span>সর্বোচ্চ সীমা %</span><span></span><span></span></div>
+  ${rows}
+  <div class="row"><button class="btn alt sm" onclick="DB.mix.rows.push({mat:'',cost:0,pct:0,max:'',bal:false});save();render()">+ উপাদান যোগ</button><button class="btn soda sm" onclick="mixSave()">ফর্মুলা সংরক্ষণ</button></div>
+  <div class="warn" style="margin-top:10px">উপাদানের "সর্বোচ্চ সীমা %" ঘরে আপনার প্রযোজ্য খাদ্যনিরাপত্তা বিধি (BSTI/বিএফএসএ) অনুযায়ী অনুমোদিত সীমা নিজে বসান। সফটওয়্যারে কোনো সীমা আগে থেকে দেওয়া নেই; সীমা পার হলে এখানে সতর্কতা দেখাবে। চূড়ান্ত ফর্মুলা ব্যবহারের আগে বিশেষজ্ঞ/ল্যাব থেকে নিশ্চিত হয়ে নিন। উদাহরণের অনুপাতটি শুধু হিসাব দেখানোর জন্য।</div>
+ </div>
+ <div id="mx_out"></div>
+ ${DB.formulas.length?`<div class="panel"><h3>সংরক্ষিত ফর্মুলা</h3><div class="tw"><table><tbody>${fl}</tbody></table></div></div>`:''}`;
+}
+function mixRow(i,f,v){DB.mix.rows[i][f]=(f==='pct'||f==='cost')?num(v):v;mixCalc()}
+function mixBal(i,c){DB.mix.rows.forEach(r=>r.bal=false);DB.mix.rows[i].bal=c;save();render()}
+function mixCostFill(i){const r=DB.mix.rows[i];if(r.mat&&!r.cost&&matAvg(r.mat)){r.cost=r2(matAvg(r.mat));const e=$('#mx_cost'+i);if(e)e.value=r.cost}mixCalc()}
+function mixSave(){
+ const M=DB.mix;if(!M.name.trim())return toast('ফর্মুলার নাম দিন');
+ DB.formulas=DB.formulas.filter(f=>f.name!==M.name.trim());
+ DB.formulas.push({id:uid(),name:M.name.trim(),size:M.size,rows:JSON.parse(JSON.stringify(M.rows))});save();render();toast('ফর্মুলা সংরক্ষিত');
+}
+function mixLoad(id){const f=byId(DB.formulas,id);DB.mix.name=f.name;DB.mix.size=f.size;DB.mix.rows=JSON.parse(JSON.stringify(f.rows));save();render()}
+function mixCalc(){
+ const M=DB.mix,g=num(M.size),pcts=formulaPcts(M.rows);
+ const out=$('#mx_out');if(!out)return;
+ const sumP=sum(pcts,x=>x);
+ const each=M.rows.map((r,i)=>({n:r.mat?matName(r.mat):'—',pct:pcts[i],gram:pcts[i]/100*g,cost:pcts[i]/100*g/1000*num(r.cost),max:r.max,rate:num(r.cost)}));
+ const mixCost=sum(each,e=>e.cost),perPk=mixCost+num(M.pack)+num(M.other);
+ const warns=[];
+ if(Math.abs(sumP-100)>0.01)warns.push(`অনুপাতের যোগফল ${bn(sumP,2)}% — ১০০% হওয়া দরকার। একটি উপাদানকে "ব্যালেন্স" করুন।`);
+ if(M.rows.some(r=>r.bal)&&100-sum(M.rows.filter(r=>!r.bal),r=>num(r.pct))<0)warns.push('অন্য উপাদানের যোগফল ১০০% ছাড়িয়েছে।');
+ M.rows.forEach((r,i)=>{if(r.max!==''&&num(r.max)>0&&pcts[i]>num(r.max)+1e-9)warns.push(`${matName(r.mat)} — ${bn(pcts[i],2)}% যা সর্বোচ্চ সীমা ${bn(num(r.max),2)}% পার করেছে।`)});
+ const prices=[{l:'বর্তমান',p:num(M.cur)}].concat(String(M.targets).split(',').map(x=>num(x)).filter(x=>x>0).map(p=>({l:'টার্গেট',p})));
+ const pr=prices.map(x=>{const prof=x.p-perPk,mg=x.p?prof/x.p*100:0,maxC=x.p*(1-num(M.margin)/100);return [x.l,tk(x.p),tk(perPk),`<span class="${prof<0?'neg':'pos'}">${tk(prof)}</span>`,bn(mg,1)+'%',tk(maxC),perPk<=maxC?'<span class="pos">সীমার মধ্যে</span>':`<span class="neg">${tk(perPk-maxC)} বেশি</span>`]});
+ const N=num(M.batchPk);
+ out.innerHTML=`${warns.map(w=>`<div class="warn bad">${esc(w)}</div>`).join('')}
+ <div class="panel"><h3>প্রতি প্যাকেটে (${bnd(M.size)} গ্রাম) কত লাগবে</h3>
+ ${tbl(['উপাদান','অনুপাত','গ্রাম/প্যাকেট','দর/কেজি','খরচ/প্যাকেট',N?bn(N)+' প্যাকেটে কেজি':'',N?'ব্যাচে খরচ':''],each.map(e=>[esc(e.n),bn(e.pct,2)+'%',bn(e.gram,2)+' গ্রাম',tk(e.rate),tk(e.cost),N?bn(e.gram*N/1000,3)+' কেজি':'',N?tk(e.cost*N):'']),['মোট',bn(sumP,2)+'%',bn(sum(each,e=>e.gram),2)+' গ্রাম','',tk(mixCost),N?bn(sum(each,e=>e.gram)*N/1000,3)+' কেজি':'',N?tk(mixCost*N):''],[1,2,3,4,5,6])}
+ <div class="sum"><div><span>উপাদানের খরচ/প্যাকেট</span><b>${tk(mixCost)}</b></div><div><span>প্যাকেট, লেবেল ও অন্যান্য</span><b>${tk(num(M.pack)+num(M.other))}</b></div><div class="big"><span>মোট উৎপাদন খরচ/প্যাকেট</span><b>${tk(perPk)}</b></div><div><span>প্রতি কেজির উৎপাদন খরচ</span><b>${g?tk(perPk/g*1000):'—'}</b></div>${N?`<div><span>${bn(N)} প্যাকেটের ব্যাচ খরচ</span><b>${tk(perPk*N)}</b></div>`:''}</div></div>
+ <div class="panel"><h3>দাম অনুযায়ী লাভ</h3>${tbl(['','বিক্রয়মূল্য','খরচ','সম্ভাব্য লাভ/প্যাকেট','লাভের হার',`${bn(num(M.margin))}% লাভ রাখতে সর্বোচ্চ খরচ`,'ফর্মুলার খরচ'],pr,null,[1,2,3,4,5])}
+ ${N?`<p class="muted" style="margin-bottom:0">${bn(N)} প্যাকেট বিক্রি করলে লাভ: ${prices.map(x=>tk((x.p-perPk)*N)+' ('+tk(x.p)+' দামে)').join(' | ')}</p>`:''}</div>`;
+ save();
+}
+
+/* ============ ৫. প্যাকেট ও স্টক ============ */
+function pStock(){
+ const rows=stockRows(),a=adm();
+ return `<div class="top"><h2>প্যাকেট ও স্টক</h2><div class="row"><button class="btn alt" onclick="prodMgr()">পণ্য ও প্যাকেট সাইজ</button><button class="btn alt" onclick="adjForm()">স্টক সমন্বয়</button></div></div>
+ <div class="panel"><p class="muted" style="margin-top:0">উৎপাদন করলে স্টক বাড়ে, বিক্রয় করলে কমে — নিজে থেকেই।</p>
+ ${tbl(['পণ্য','প্যাকেটের ওজন','স্টক (প্যাকেট)',a?'গড় খরচ/প্যাকেট':'','ডিফল্ট বিক্রয়মূল্য',a?'স্টকের মূল্য':''],rows.map(r=>[esc(r.name),szl(r.g),`<b class="${r.stock<0?'neg':''}">${bn(r.stock)}</b>`,a?tk(r.cost):'',tk(r.price),a?tk(r.value):'']),a?['মোট','','','','',tk(sum(rows,r=>r.value))]:null,[2,3,4,5])}</div>`;
+}
+function prodMgr(){
+ const body=DB.products.map(p=>`<div class="panel" style="padding:10px"><b>${esc(p.name)}</b>
+ ${p.sizes.slice().sort(szSort).map(s=>`<div class="row" style="margin-top:6px"><span style="width:130px">${szl(s.g)}</span><span class="muted">ডিফল্ট দাম ৳</span><input type="number" style="width:100px" value="${s.price}" onchange="szPrice('${p.id}','${s.g}',this.value)"><button class="btn red sm" onclick="szDel('${p.id}','${s.g}')">✕</button></div>`).join('')}
+ <div class="row" style="margin-top:8px"><input type="number" id="ns_${p.id}" placeholder="সাইজ: 450 বা 450A" style="width:170px"><button class="btn alt sm" onclick="szAdd('${p.id}')">+ সাইজ</button></div></div>`).join('');
+ modal('পণ্য ও প্যাকেট সাইজ',body+`<div class="row"><input id="np_n" placeholder="নতুন পণ্যের নাম" style="max-width:260px"><button class="btn sm" onclick="prodAdd()">+ নতুন পণ্য</button></div><p class="muted">ভবিষ্যতে যেকোনো নতুন পণ্য বা সাইজ এখান থেকেই যোগ করা যাবে।</p>`,null);
+}
+function szPrice(pid,g,v){byId(DB.products,pid).sizes.find(s=>same(s.g,g)).price=num(v);save()}
+function szDel(pid,g){const p=byId(DB.products,pid);if(packProduced(pid,g)||packSold(pid,g))return toast('এই সাইজে লেনদেন আছে, মোছা যাবে না');p.sizes=p.sizes.filter(s=>!same(s.g,g));save();prodMgr();render()}
+function szAdd(pid){const raw=val('ns_'+pid).trim().toUpperCase(),p=byId(DB.products,pid);if(!/^[\d.]+[A-Z]?$/.test(raw)||parseFloat(raw)<=0||p.sizes.some(s=>same(s.g,raw)))return toast('সঠিক নতুন সাইজ দিন (যেমন ৪৫০ বা 450A)');p.sizes.push({g:szv(raw),price:0});save();prodMgr();render()}
+function prodAdd(){const n=val('np_n').trim();if(!n)return;DB.products.push({id:uid(),name:n,sizes:[]});save();prodMgr();render()}
+function adjForm(){
+ const o=stockRows().map(r=>[r.pid+'|'+r.g,r.name+' — '+szl(r.g)]);
+ modal('স্টক সমন্বয় (নষ্ট, নমুনা, গণনায় পার্থক্য)',`<div class="g2">${field('তারিখ',`<input type="date" id="aj_d" value="${today()}">`)}${field('পণ্য',`<select id="aj_k">${opts(o,'','— বাছুন —')}</select>`)}${field('পরিমাণ (কমাতে মাইনাস দিন)',`<input type="number" id="aj_q">`)}${field('কারণ',`<input id="aj_n">`)}</div>`,()=>{
+  const [pid,g]=val('aj_k').split('|'),q=num(val('aj_q'));if(!pid||!q)return toast('পণ্য ও পরিমাণ দিন'),false;
+  DB.adjust.push({id:uid(),date:val('aj_d'),pid,size:szv(g),qty:q,note:val('aj_n')});save();render();
+ });
+}
+
+/* ============ ৬. পার্টি ============ */
+function pParties(){
+ const a=adm();
+ const rows=DB.parties.map(p=>{const bal=partyBal(p.id);return [`<b>${esc(p.name)}</b>`,esc(p.mobile),esc(p.address),tk(sum(DB.sales.filter(s=>s.party===p.id),s=>s.total)),tk(sum(DB.sales.filter(s=>s.party===p.id),s=>s.paid)+sum(DB.payments.filter(x=>x.party===p.id),x=>x.amount)),`<b class="${bal>0?'neg':''}">${tk(bal)}</b>`,`<button class="btn alt sm" onclick="stmt('${p.id}')">স্টেটমেন্ট</button> <button class="btn soda sm" onclick="payForm('${p.id}')">জমা নিন</button> <button class="btn alt sm" onclick="partyForm('${p.id}')">এডিট</button>`+(a?` <button class="btn red sm" onclick="partyDel('${p.id}')">মুছুন</button>`:'')]});
+ return `<div class="top"><h2>পার্টি ও কাস্টমার</h2><button class="btn" onclick="partyForm()">+ নতুন পার্টি</button></div><div class="panel">${tbl(['নাম','মোবাইল','ঠিকানা','মোট মাল নিয়েছেন','মোট পরিশোধ','বাকি',''],rows,['মোট','','',tk(sum(DB.sales,s=>s.total)),'',tk(sum(DB.parties,p=>partyBal(p.id))),''],[3,4,5])}</div>`;
+}
+function partyForm(id){
+ const p=id?byId(DB.parties,id):{};
+ modal(id?'পার্টি এডিট':'নতুন পার্টি',`<div class="g2">${field('পার্টির নাম',`<input id="pt_n" value="${esc(p.name||'')}">`)}${field('মোবাইল',`<input id="pt_m" value="${esc(p.mobile||'')}" inputmode="tel">`)}${field('ঠিকানা',`<input id="pt_a" value="${esc(p.address||'')}">`)}${field('পূর্বের বকেয়া (৳)',`<input type="number" step="any" id="pt_o" value="${p.opening||0}">`)}</div>`,()=>{
+  if(!val('pt_n').trim())return toast('পার্টির নাম দিন'),false;
+  const o={name:val('pt_n').trim(),mobile:val('pt_m').trim(),address:val('pt_a').trim(),opening:num(val('pt_o'))};
+  if(id)Object.assign(p,o);else DB.parties.push(Object.assign({id:uid()},o));save();render();
+ });
+}
+function partyDel(id){if(DB.sales.some(s=>s.party===id)||DB.payments.some(x=>x.party===id))return toast('এই পার্টির লেনদেন আছে, মোছা যাবে না');delRec('parties',id)}
+function payForm(id){
+ modal('জমা নিন — '+byId(DB.parties,id).name,`<p>বর্তমান বাকি: <b>${tk(partyBal(id))}</b></p><div class="g2">${field('পেমেন্টের তারিখ',`<input type="date" id="py_d" value="${today()}">`)}${field('টাকা (৳)',`<input type="number" step="any" id="py_a">`)}${field('নোট',`<input id="py_n">`)}</div>`,()=>{
+  if(num(val('py_a'))<=0)return toast('টাকার পরিমাণ দিন'),false;
+  DB.payments.push({id:uid(),date:val('py_d'),party:id,amount:num(val('py_a')),note:val('py_n')});save();render();
+ });
+}
+function stmtHTML(id){
+ const p=byId(DB.parties,id);let L=[];
+ if(num(p.opening))L.push({d:'',t:'পূর্বের বকেয়া',dr:num(p.opening),cr:0});
+ DB.sales.filter(s=>s.party===id).forEach(s=>{L.push({d:s.date,t:'বিক্রয় — '+s.no,dr:s.total,cr:0});if(s.paid)L.push({d:s.date,t:'নগদ গ্রহণ — '+s.no,dr:0,cr:s.paid})});
+ DB.payments.filter(x=>x.party===id).forEach(x=>L.push({d:x.date,t:'পেমেন্ট জমা'+(x.note?' — '+x.note:''),dr:0,cr:x.amount}));
+ L.sort((a,b)=>a.d.localeCompare(b.d));let bal=0;
+ const rows=L.map(l=>{bal+=l.dr-l.cr;return [fd(l.d),esc(l.t),l.dr?tk(l.dr):'',l.cr?tk(l.cr):'',tk(bal)]});
+ return `<div class="inv"><h2>${esc(DB.settings.company)}</h2><div class="muted">${esc(DB.settings.address)} ${esc(DB.settings.phone)}</div><h3 style="margin-top:12px">পার্টি স্টেটমেন্ট</h3>
+ <div class="meta"><div><b>${esc(p.name)}</b><br>${esc(p.mobile)}<br>${esc(p.address)}</div><div>তারিখ: ${fd(today())}</div></div>
+ ${tbl(['তারিখ','বিবরণ','বিক্রয় (ডেবিট)','জমা (ক্রেডিট)','ব্যালেন্স'],rows,['মোট বাকি','',tk(sum(L,l=>l.dr)),tk(sum(L,l=>l.cr)),`<b>${tk(bal)}</b>`],[2,3,4])}</div>`;
+}
+function stmt(id){window._sid=id;modal('স্টেটমেন্ট',stmtHTML(id)+`<div class="mfoot"><button class="btn" onclick="printHTML(stmtHTML(window._sid))">প্রিন্ট / PDF সেভ</button></div>`,null)}
+
+/* ============ ৭. বিক্রয় ============ */
+let SL={rows:[],paidTouched:false};
+function pSales(){
+ const a=adm();
+ const list=DB.sales.slice().sort((x,y)=>y.date.localeCompare(x.date)||y.no.localeCompare(x.no)).map(s=>[`<b>${s.no}</b>`,fd(s.date),esc(partyName(s.party)),bn(sum(s.lines,l=>l.qty)),tk(s.discount),tk(s.total),tk(s.paid),`<span class="${s.due>0?'neg':''}">${tk(s.due)}</span>`,`<button class="btn alt sm" onclick="invView('${s.id}')">ইনভয়েস</button> <button class="btn alt sm" onclick="printHTML(invHTML('${s.id}'))">প্রিন্ট</button>`+(a?` <button class="btn alt sm" onclick="saleForm('${s.id}')">এডিট</button> <button class="btn red sm" onclick="delRec('sales','${s.id}')">মুছুন</button>`:'')]);
+ return `<div class="top"><h2>বিক্রয়</h2><div class="row"><button class="btn" onclick="saleForm()">+ নতুন বিক্রয়</button><button class="btn alt" onclick="printHTML(saleListHTML())">তালিকা প্রিন্ট / PDF</button></div></div><div class="panel">${tbl(['ইনভয়েস','তারিখ','পার্টি','প্যাকেট','ডিসকাউন্ট','মোট বিল','নগদ','বাকি',''],list,['মোট','','',bn(sum(DB.sales,s=>sum(s.lines,l=>l.qty))),tk(sum(DB.sales,s=>s.discount)),tk(sum(DB.sales,s=>s.total)),tk(sum(DB.sales,s=>s.paid)),tk(sum(DB.sales,s=>s.due)),''],[3,4,5,6,7])}</div>`;
+}
+function lastPrice(party,key){
+ const [pid,g]=key.split('|');
+ for(const s of DB.sales.slice().reverse()){if(s.party===party){const l=s.lines.find(l=>l.pid===pid&&same(l.size,g));if(l)return l.price}}
+ const sz=(byId(DB.products,pid).sizes||[]).find(s=>same(s.g,g));return sz?sz.price:0;
+}
+function saleForm(id){
+ const E=id?byId(DB.sales,id):null;
+ SL={rows:E?E.lines.map(l=>({key:l.pid+'|'+l.size,qty:l.qty,price:l.price})):[{key:'',qty:'',price:''}],paidTouched:!!E,editId:id||null};
+ modal(E?'বিক্রয় এডিট — '+E.no:'নতুন বিক্রয়',`<div class="g2">${field('তারিখ',`<input type="date" id="sl_d" value="${E?E.date:today()}">`)}${field('পার্টি',`<select id="sl_p" onchange="slParty()">${opts(DB.parties.map(p=>[p.id,p.name+(partyBal(p.id)>0?' (বাকি '+bn(partyBal(p.id))+')':'')]),E?E.party:'','— নগদ ক্রেতা —')}</select>`)}</div>
+ <div class="lr muted" style="font-size:13px"><span>পণ্য</span><span>প্যাকেট</span><span>দর (৳)</span><span></span></div><div id="sl_rows"></div>
+ <button class="btn alt sm" onclick="SL.rows.push({key:'',qty:'',price:''});slRows()">+ পণ্য যোগ</button>
+ <div class="g2" style="margin-top:12px">${field('ডিসকাউন্ট (৳)',`<input type="number" step="any" id="sl_disc" value="${E?E.discount:0}" oninput="slCalc()" inputmode="decimal">`)}${field('নগদ গ্রহণ (৳)',`<input type="number" step="any" id="sl_paid" value="${E?E.paid:''}" oninput="SL.paidTouched=true;slCalc()" inputmode="decimal">`)}</div>
+ <div class="sum" id="sl_sum"></div>`,slSave,'বিক্রয় সম্পন্ন করুন');
+ slRows();
+}
+function slParty(){SL.rows.forEach(r=>{if(r.key)r.price=lastPrice(val('sl_p'),r.key)});slRows()}
+function slRows(){
+ $('#sl_rows').innerHTML=SL.rows.map((r,i)=>`<div class="lr"><select onchange="slSet(${i},'key',this.value)">${opts(stockRows().map(x=>[x.pid+'|'+x.g,x.name+' — '+szl(x.g)+' (স্টক '+bn(x.stock)+')']),r.key,'— পণ্য বাছুন —')}</select><input type="number" placeholder="সংখ্যা" value="${r.qty}" oninput="slSet(${i},'qty',this.value)" inputmode="numeric"><input type="number" step="any" placeholder="দর" value="${r.price}" oninput="slSet(${i},'price',this.value)" inputmode="decimal"><button class="btn red sm" onclick="SL.rows.splice(${i},1);slRows()">✕</button></div>`).join('');
+ slCalc();
+}
+function slSet(i,f,v){SL.rows[i][f]=v;if(f==='key'){SL.rows[i].price=v?lastPrice(val('sl_p'),v):'';slRows()}else slCalc()}
+function slCalc(){
+ const sub=sum(SL.rows,r=>num(r.qty)*num(r.price)),disc=num(val('sl_disc')),tot=sub-disc;
+ if(!SL.paidTouched){const e=$('#sl_paid');if(e)e.value=tot>0?r2(tot):''}
+ const paid=num(val('sl_paid'));
+ const msgs=[];const need={};SL.rows.forEach(r=>{if(r.key)need[r.key]=(need[r.key]||0)+num(r.qty)});
+ Object.entries(need).forEach(([k,q])=>{const [pid,g]=k.split('|');const own=SL.editId?sum(byId(DB.sales,SL.editId).lines.filter(l=>l.pid===pid&&same(l.size,g)),l=>l.qty):0,av=packStock(pid,g)+own;if(q>av)msgs.push(prodName(pid)+' '+szl(g)+' — স্টকে আছে '+bn(av)+', চাওয়া হয়েছে '+bn(q))});
+ const el=$('#sl_sum');if(!el)return;
+ el.innerHTML=`<div><span>উপমোট</span><b>${tk(sub)}</b></div><div><span>ডিসকাউন্ট</span><b>− ${tk(disc)}</b></div><div class="big"><span>মোট বিল</span><b>${tk(tot)}</b></div><div><span>নগদ গ্রহণ</span><b>${tk(paid)}</b></div><div><span>বাকি</span><b class="${tot-paid>0?'neg':''}">${tk(tot-paid)}</b></div>`+msgs.map(m=>`<div class="warn bad" style="margin-top:8px">${esc(m)}</div>`).join('');
+ return {sub,disc,tot,paid,msgs};
+}
+function slSave(){
+ const c=slCalc(),party=val('sl_p');
+ const lines=SL.rows.filter(r=>r.key&&num(r.qty)>0).map(r=>{const [pid,g]=r.key.split('|');return {pid,size:szv(g),qty:num(r.qty),price:num(r.price),cost:packCost(pid,g)}});
+ if(!lines.length)return toast('অন্তত একটি পণ্য ও সংখ্যা দিন'),false;
+ if(c.msgs.length)return toast('স্টকের চেয়ে বেশি বিক্রয় করা যাবে না'),false;
+ if(c.tot<0)return toast('ডিসকাউন্ট বিলের চেয়ে বেশি'),false;
+ if(c.tot-c.paid>0.009&&!party)return toast('বাকিতে বিক্রি করতে পার্টি নির্বাচন করুন'),false;
+ const E=SL.editId?byId(DB.sales,SL.editId):null;
+ if(E)lines.forEach(l=>{const o=E.lines.find(x=>x.pid===l.pid&&same(x.size,l.size));if(o)l.cost=o.cost});
+ if(!E)DB.seq.inv++;
+ const s={id:E?E.id:uid(),no:E?E.no:'INV-'+pad(DB.seq.inv,5),date:val('sl_d'),party,lines,subtotal:c.sub,discount:c.disc,total:c.tot,paid:c.paid,due:Math.max(0,c.tot-c.paid)};
+ if(c.paid>c.tot){s.paid=c.tot;DB.payments.push({id:uid(),date:s.date,party,amount:c.paid-c.tot,note:'বিক্রয়ের অতিরিক্ত নগদ — '+s.no})}
+ if(E)Object.assign(E,s);else DB.sales.push(s);
+ save();render();setTimeout(()=>invView(s.id),50);
+}
+function invHTML(id){
+ const s=byId(DB.sales,id),p=s.party?byId(DB.parties,s.party):{};
+ return `<div class="inv"><h2>${esc(DB.settings.company)}</h2><div class="muted">${esc(DB.settings.address)} ${esc(DB.settings.phone)}</div>
+ <div class="meta"><div><b>${esc(partyName(s.party))}</b><br>${esc(p.mobile||'')}<br>${esc(p.address||'')}</div><div style="text-align:right"><b>ইনভয়েস ${s.no}</b><br>তারিখ: ${fd(s.date)}</div></div>
+ ${tbl(['পণ্য','ওজন','প্যাকেট','দর','টাকা'],s.lines.map(l=>[esc(prodName(l.pid)),szl(l.size),bn(l.qty),tk(l.price),tk(l.qty*l.price)]),null,[2,3,4])}
+ <div style="margin-left:auto;max-width:300px;margin-top:10px"><div class="sum"><div><span>উপমোট</span><span>${tk(s.subtotal)}</span></div><div><span>ডিসকাউন্ট</span><span>− ${tk(s.discount)}</span></div><div class="big"><span>মোট বিল</span><b>${tk(s.total)}</b></div><div><span>নগদ গ্রহণ</span><span>${tk(s.paid)}</span></div><div><span>এই বিলের বাকি</span><b>${tk(s.due)}</b></div>${s.party?`<div><span>পার্টির মোট বর্তমান বাকি</span><b>${tk(partyBal(s.party))}</b></div>`:''}</div></div>
+ <p class="muted" style="margin-top:24px">ধন্যবাদ।</p></div>`;
+}
+function saleListHTML(){
+ const a=adm(),L=DB.sales.slice().sort((x,y)=>x.date.localeCompare(y.date)||x.no.localeCompare(y.no));
+ return `<h2>${esc(DB.settings.company)}</h2><h3>বিক্রয়ের তালিকা</h3><p class="muted">প্রিন্টের তারিখ: ${fd(today())}</p>`+tbl(['ইনভয়েস','তারিখ','পার্টি','প্যাকেট','ডিসকাউন্ট','মোট বিল','নগদ','বাকি'],L.map(s=>[s.no,fd(s.date),esc(partyName(s.party)),bn(sum(s.lines,l=>l.qty)),tk(s.discount),tk(s.total),tk(s.paid),tk(s.due)]),['মোট','','',bn(sum(L,s=>sum(s.lines,l=>l.qty))),tk(sum(L,s=>s.discount)),tk(sum(L,s=>s.total)),tk(sum(L,s=>s.paid)),tk(sum(L,s=>s.due))],[3,4,5,6,7]);
+}
+function invView(id){window._iid=id;modal('ইনভয়েস',invHTML(id)+`<div class="mfoot"><button class="btn" onclick="printHTML(invHTML(window._iid))">প্রিন্ট / PDF সেভ</button></div>`,null)}
+
+/* ============ ৮. খরচ ও ক্যাশবুক ============ */
+function pCash(){
+ const L=cashLines();let b=0;
+ const rows=L.map(l=>{b+=l.in-l.out;return [fd(l.d),esc(l.desc),l.in?tk(l.in):'',l.out?tk(l.out):'',tk(b)]});
+ const dep=DB.deposits.slice().sort((x,y)=>y.date.localeCompare(x.date)).map(e=>[fd(e.date),esc(e.cat),esc(e.note||''),tk(e.amount),`<button class="btn alt sm" onclick="depForm('${e.id}')">এডিট</button> <button class="btn red sm" onclick="delRec('deposits','${e.id}')">মুছুন</button>`]);
+ const ex=DB.expenses.slice().sort((x,y)=>y.date.localeCompare(x.date)).map(e=>[fd(e.date),esc(e.cat),esc(e.note||''),tk(e.amount),`<button class="btn red sm" onclick="delRec('expenses','${e.id}')">মুছুন</button>`]);
+ return `<div class="top"><h2>খরচ ও ক্যাশবুক</h2><div class="row"><button class="btn soda" onclick="depForm()">+ নতুন জমা</button><button class="btn" onclick="expForm()">+ নতুন খরচ</button></div></div>
+ <div class="tiles"><div class="tile g"><span>মোট জমা</span><b>${tk(sum(L,l=>l.in))}</b></div><div class="tile r"><span>মোট খরচ/পরিশোধ</span><b>${tk(sum(L,l=>l.out))}</b></div><div class="tile"><span>ক্যাশ ব্যালেন্স</span><b>${tk(b)}</b></div></div>
+ <div class="panel"><h3>জমা (ক্যাশে টাকা যোগ)</h3>${tbl(['তারিখ','খাত','বিবরণ','টাকা',''],dep,['মোট','','',tk(sum(DB.deposits,e=>e.amount)),''],[3])}<p class="muted" style="margin-bottom:0">বিক্রয়ের নগদ ও পার্টির জমা ক্যাশবুকে নিজে থেকেই আসে। এখানে শুধু অন্য জমা (মালিকের টাকা, ঋণ, ব্যাংক থেকে তোলা ইত্যাদি) লিখুন। এগুলো লাভের হিসাবে ধরা হয় না।</p></div>
+ <div class="panel"><h3>ব্যবসায়িক খরচ</h3>${tbl(['তারিখ','খাত','বিবরণ','টাকা',''],ex,['মোট','','',tk(sum(DB.expenses,e=>e.amount)),''],[3])}</div>
+ <div class="panel"><h3>ক্যাশবুক</h3>${tbl(['তারিখ','বিবরণ','জমা','খরচ','ব্যালেন্স'],rows,null,[2,3,4])}</div>`;
+}
+function depForm(id){
+ const cats=['মালিকের জমা/মূলধন','অন্যান্য আয়','ব্যাংক থেকে উত্তোলন','ঋণ গ্রহণ','অন্যান্য জমা'];
+ const e=id?byId(DB.deposits,id):{date:today(),cat:cats[0],amount:'',note:''};
+ modal(id?'জমা এডিট':'নতুন জমা',`<div class="g2">${field('তারিখ',`<input type="date" id="dp_d" value="${e.date}">`)}${field('খাত',`<input id="dp_c" list="dpl" value="${esc(e.cat)}"><datalist id="dpl">${cats.map(c=>`<option value="${c}">`).join('')}</datalist>`)}${field('টাকা (৳)',`<input type="number" step="any" id="dp_a" value="${e.amount}" inputmode="decimal">`)}${field('বিবরণ',`<input id="dp_n" value="${esc(e.note)}">`)}</div>`,()=>{
+  if(num(val('dp_a'))<=0)return toast('টাকার পরিমাণ দিন'),false;
+  const d={date:val('dp_d'),cat:val('dp_c')||'অন্যান্য জমা',amount:num(val('dp_a')),note:val('dp_n')};
+  if(id)Object.assign(e,d);else DB.deposits.push(Object.assign({id:uid()},d));
+  save();render();toast('জমা সংরক্ষিত হয়েছে');
+ },id?'আপডেট করুন':undefined);
+}
+function expForm(){
+ const cats=['বেতন/মজুরি','ভাড়া','বিদ্যুৎ/গ্যাস','গাড়ি/পরিবহন','মার্কেটিং','অফিস খরচ','অন্যান্য'];
+ modal('নতুন খরচ',`<div class="g2">${field('তারিখ',`<input type="date" id="ex_d" value="${today()}">`)}${field('খাত',`<input id="ex_c" list="exl" value="অন্যান্য"><datalist id="exl">${cats.map(c=>`<option value="${c}">`).join('')}</datalist>`)}${field('টাকা (৳)',`<input type="number" step="any" id="ex_a">`)}${field('বিবরণ',`<input id="ex_n">`)}</div>`,()=>{
+  if(num(val('ex_a'))<=0)return toast('টাকার পরিমাণ দিন'),false;
+  DB.expenses.push({id:uid(),date:val('ex_d'),cat:val('ex_c')||'অন্যান্য',amount:num(val('ex_a')),note:val('ex_n')});save();render();
+ });
+}
+
+/* ============ ৯. রিপোর্ট ============ */
+let RP={t:'daily',from:'',to:''};
+const inR=d=>(!RP.from||d>=RP.from)&&(!RP.to||d<=RP.to);
+function group(keyf,items,agg){const m={};items.forEach(i=>{const k=keyf(i);(m[k]=m[k]||[]).push(i)});return Object.keys(m).sort().map(k=>agg(k,m[k]))}
+const REPORTS={
+ daily:{t:'দৈনিক বিক্রয়',f:()=>repSales(d=>d,x=>fd(x))},
+ monthly:{t:'মাসিক বিক্রয়',f:()=>repSales(d=>d.slice(0,7),x=>bnd(x.slice(5,7)+'/'+x.slice(0,4)))},
+ buy:{t:'মোট ক্রয়',f:()=>{const L=DB.purchases.filter(p=>inR(p.date));return tbl(['তারিখ','সাপ্লায়ার','কাঁচামাল','কেজি','মোট (পরিবহনসহ)','পরিশোধ','বাকি'],L.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[fd(p.date),esc(p.sup),esc(matName(p.mat)),bn(p.kg,3),tk(p.total+p.transport),tk(p.paid),tk(p.total+p.transport-p.paid)]),['মোট','','',bn(sum(L,p=>p.kg),3),tk(sum(L,p=>p.total+p.transport)),tk(sum(L,p=>p.paid)),tk(sum(L,p=>p.total+p.transport-p.paid))],[3,4,5,6])}},
+ stockv:{t:'বর্তমান স্টকের মূল্য',f:()=>{const r=stockRows(),m=DB.materials;return tbl(['আইটেম','পরিমাণ','একক দর','মূল্য'],m.map(x=>[esc(x.name)+' (কাঁচামাল)',bn(matStock(x.id),3)+' কেজি',tk(matAvg(x.id)),tk(matStock(x.id)*matAvg(x.id))]).concat(r.map(x=>[esc(x.name)+' '+szl(x.g)+' (তৈরি)',bn(x.stock)+' প্যাকেট',tk(x.cost),tk(x.value)])),['মোট','','',tk(sum(m,x=>matStock(x.id)*matAvg(x.id))+sum(r,x=>x.value))],[1,2,3])}},
+ prodc:{t:'উৎপাদন খরচ',f:()=>{const L=DB.batches.filter(b=>inR(b.date));return tbl(['ব্যাচ','তারিখ','পণ্য','প্যাকেট','কাঁচামাল খরচ','প্যাকেট/লেবেল','অন্যান্য','মোট','প্রতি প্যাকেট'],L.sort((a,b)=>a.date.localeCompare(b.date)).map(b=>[b.no,fd(b.date),esc(prodName(b.pid))+' '+szl(b.size),bn(b.packets),tk(b.rawCost),tk(b.packCost),tk(b.otherCost),tk(b.totalCost),tk(b.costPerPacket)]),['মোট','','',bn(sum(L,b=>b.packets)),tk(sum(L,b=>b.rawCost)),tk(sum(L,b=>b.packCost)),tk(sum(L,b=>b.otherCost)),tk(sum(L,b=>b.totalCost)),''],[3,4,5,6,7,8])}},
+ partypl:{t:'পার্টি অনুযায়ী লাভ-লোকসান',f:()=>{const S=DB.sales.filter(s=>inR(s.date));const ids=[...new Set(S.map(s=>s.party))];const r=ids.map(id=>{const ss=S.filter(s=>s.party===id),rev=sum(ss,s=>s.total),c=sum(ss,saleCogs);return [esc(partyName(id)),tk(rev),tk(c),`<span class="${rev-c<0?'neg':'pos'}">${tk(rev-c)}</span>`]});return tbl(['পার্টি','বিক্রয়','পণ্যের খরচ','লাভ'],r,['মোট',tk(sum(S,s=>s.total)),tk(sum(S,saleCogs)),tk(sum(S,s=>s.total-saleCogs(s)))],[1,2,3])}},
+ prodpl:{t:'পণ্য অনুযায়ী লাভ-লোকসান',f:()=>{const m={};DB.sales.filter(s=>inR(s.date)).forEach(s=>{const disc=s.subtotal?s.discount/s.subtotal:0;s.lines.forEach(l=>{const k=prodName(l.pid)+' — '+szl(l.size);const o=m[k]=m[k]||{q:0,rev:0,c:0};o.q+=l.qty;o.rev+=l.qty*l.price*(1-disc);o.c+=l.qty*l.cost})});const e=Object.entries(m);return tbl(['পণ্য','প্যাকেট','বিক্রয় (ডিসকাউন্ট বাদে)','খরচ','লাভ'],e.map(([k,o])=>[esc(k),bn(o.q),tk(o.rev),tk(o.c),`<span class="${o.rev-o.c<0?'neg':'pos'}">${tk(o.rev-o.c)}</span>`]),['মোট',bn(sum(e,x=>x[1].q)),tk(sum(e,x=>x[1].rev)),tk(sum(e,x=>x[1].c)),tk(sum(e,x=>x[1].rev-x[1].c))],[1,2,3,4])}},
+ rawuse:{t:'কাঁচামালের ব্যবহার',f:()=>{const rows=DB.materials.map(m=>{const bought=sum(DB.purchases.filter(p=>p.mat===m.id&&inR(p.date)),p=>p.kg),used=sum(DB.batches.filter(b=>inR(b.date)),b=>sum(b.ings.filter(i=>i.mat===m.id),i=>i.kg));return [esc(m.name),bn(bought,3)+' কেজি',bn(used,3)+' কেজি',bn(matStock(m.id),3)+' কেজি (বর্তমান)']});return tbl(['কাঁচামাল','ক্রয়','ব্যবহার','অবশিষ্ট'],rows,null,[1,2,3])}},
+ dues:{t:'বকেয়া',f:()=>{const p=DB.parties.map(x=>[esc(x.name),esc(x.mobile),tk(partyBal(x.id))]).filter((_,i)=>partyBal(DB.parties[i].id)!==0);const s=Object.entries(suppliers()).filter(([k,v])=>v!==0);return `<h3 style="font-size:18px">পার্টির কাছে পাবো</h3>`+tbl(['পার্টি','মোবাইল','বাকি'],p,['মোট','',tk(sum(DB.parties,x=>Math.max(0,partyBal(x.id))))],[2])+`<h3 style="font-size:18px;margin-top:16px">সাপ্লায়ারকে দেবো</h3>`+tbl(['সাপ্লায়ার','বাকি'],s.map(([k,v])=>[esc(k),tk(v)]),['মোট',tk(sum(s,x=>x[1]))],[1])}},
+ pld:{t:'দৈনিক লাভ-লোকসান',f:()=>repPL(d=>d,x=>fd(x))},
+ plm:{t:'মাসিক লাভ-লোকসান',f:()=>repPL(d=>d.slice(0,7),x=>bnd(x.slice(5,7)+'/'+x.slice(0,4)))},
+ ply:{t:'বার্ষিক লাভ-লোকসান',f:()=>repPL(d=>d.slice(0,4),x=>bnd(x))}
+};
+function repSales(kf,lf){
+ const S=DB.sales.filter(s=>inR(s.date));
+ const rows=group(s=>kf(s.date),S,(k,a)=>[lf(k),bn(a.length),bn(sum(a,s=>sum(s.lines,l=>l.qty))),tk(sum(a,s=>s.discount)),tk(sum(a,s=>s.total)),tk(sum(a,s=>s.paid)),tk(sum(a,s=>s.due))]);
+ return tbl(['সময়','ইনভয়েস','প্যাকেট','ডিসকাউন্ট','মোট বিক্রয়','নগদ','বাকি'],rows,['মোট',bn(S.length),bn(sum(S,s=>sum(s.lines,l=>l.qty))),tk(sum(S,s=>s.discount)),tk(sum(S,s=>s.total)),tk(sum(S,s=>s.paid)),tk(sum(S,s=>s.due))],[1,2,3,4,5,6]);
+}
+function repPL(kf,lf){
+ const S=DB.sales.filter(s=>inR(s.date)),E=DB.expenses.filter(e=>inR(e.date));
+ const keys=[...new Set(S.map(s=>kf(s.date)).concat(E.map(e=>kf(e.date))))].sort();
+ const rows=keys.map(k=>{const ss=S.filter(s=>kf(s.date)===k),ee=E.filter(e=>kf(e.date)===k),rev=sum(ss,s=>s.total),c=sum(ss,saleCogs),ex=sum(ee,e=>e.amount);return {k,rev,c,ex}});
+ return tbl(['সময়','বিক্রয়','পণ্যের খরচ','মোট লাভ','অন্যান্য খরচ','নিট লাভ/(লোকসান)'],rows.map(r=>[lf(r.k),tk(r.rev),tk(r.c),tk(r.rev-r.c),tk(r.ex),`<b class="${r.rev-r.c-r.ex<0?'neg':'pos'}">${tk(r.rev-r.c-r.ex)}</b>`]),['মোট',tk(sum(rows,r=>r.rev)),tk(sum(rows,r=>r.c)),tk(sum(rows,r=>r.rev-r.c)),tk(sum(rows,r=>r.ex)),tk(sum(rows,r=>r.rev-r.c-r.ex))],[1,2,3,4,5])
+ +'<p class="muted">পণ্যের খরচ = বিক্রির সময়ের গড় উৎপাদন খরচ/প্যাকেট × বিক্রিত প্যাকেট। নিট লাভ = বিক্রয় − পণ্যের খরচ − অন্যান্য খরচ।</p>';
+}
+function repHead(k){return `<h2>${esc(DB.settings.company)}</h2><h3>${REPORTS[k].t}</h3><p class="muted">${RP.from||RP.to?'সময়: '+(RP.from?fd(RP.from):'শুরু')+' থেকে '+(RP.to?fd(RP.to):'আজ'):'সময়: সব সময়'} | প্রিন্টের তারিখ: ${fd(today())}</p>`}
+function repPrint(k){printHTML(repHead(k)+REPORTS[k].f())}
+function repPrintAll(){printHTML(Object.keys(REPORTS).map(k=>`<div style="page-break-after:always">${repHead(k)}${REPORTS[k].f()}</div>`).join(''))}
+function pReports(){
+ const body=REPORTS[RP.t].f();
+ return `<div class="top"><h2>রিপোর্ট</h2><div class="row"><button class="btn" onclick="repPrint(RP.t)">এই রিপোর্ট প্রিন্ট / PDF</button><button class="btn alt" onclick="repPrintAll()">সব রিপোর্ট একসাথে PDF</button></div></div>
+ <div class="tabs">${Object.entries(REPORTS).map(([k,r])=>`<button class="${k===RP.t?'on':''}" onclick="RP.t='${k}';render()">${r.t}</button>`).join('')}</div>
+ <div class="row" style="margin-bottom:12px"><span class="muted">সময়:</span><input type="date" value="${RP.from}" style="width:auto" onchange="RP.from=this.value;render()"><span>থেকে</span><input type="date" value="${RP.to}" style="width:auto" onchange="RP.to=this.value;render()"><button class="btn alt sm" onclick="RP.from='';RP.to='';render()">সব সময়</button></div>
+ <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">${REPORTS[RP.t].t}</h3><button class="btn alt sm" onclick="repPrint(RP.t)">প্রিন্ট / PDF</button></div>${body}</div>
+ <div class="panel"><h3>প্রতিটি রিপোর্ট আলাদা প্রিন্ট / PDF</h3><div class="tabs" style="margin:0">${Object.entries(REPORTS).map(([k,r])=>`<button onclick="repPrint('${k}')">🖨 ${r.t}</button>`).join('')}</div><p class="muted" style="margin-bottom:0">উপরের তারিখের সময়সীমা অনুযায়ী প্রিন্ট হবে। প্রিন্ট উইন্ডোতে "Save as PDF" বেছে নিন।</p></div>`;
+}
+
+/* ============ ১০. সেটিংস ============ */
+function pSettings(){
+ const S=DB.settings;
+ return `<div class="top"><h2>সেটিংস</h2></div>
+ <div class="panel"><h3>কোম্পানির তথ্য (ইনভয়েসে ছাপা হবে)</h3><div class="g2">${field('কোম্পানির নাম',`<input id="st_c" value="${esc(S.company)}">`)}${field('ঠিকানা',`<input id="st_a" value="${esc(S.address)}">`)}${field('মোবাইল',`<input id="st_p" value="${esc(S.phone)}">`)}</div><button class="btn" onclick="DB.settings={company:val('st_c')||'Purity',address:val('st_a'),phone:val('st_p')};save();render();toast('সংরক্ষিত')">সংরক্ষণ</button></div>
+ <div class="panel"><h3>ইউজার (অ্যাডমিন ও কর্মচারী)</h3>
+ ${tbl(['নাম','ইউজারনেম','ভূমিকা',''],DB.users.map(u=>[esc(u.name),esc(u.username),u.role==='admin'?'অ্যাডমিন':'কর্মচারী',`<button class="btn alt sm" onclick="userForm('${u.id}')">এডিট</button> `+(u.id!==ME.id?`<button class="btn red sm" onclick="delRec('users','${u.id}')">মুছুন</button>`:'')]))}
+ <div style="margin-top:10px"><button class="btn alt" onclick="userForm()">+ নতুন ইউজার</button></div>
+ <p class="muted">কর্মচারী শুধু ক্রয়, উৎপাদন, স্টক, পার্টি ও বিক্রয় দেখতে পারবেন; লাভ-খরচ, রিপোর্ট ও সেটিংস দেখতে পারবেন না।</p></div>
+ <div class="panel"><h3>ব্যাকআপ</h3><div class="row"><button class="btn" onclick="backup()">ব্যাকআপ ডাউনলোড (JSON)</button><label class="btn alt" style="cursor:pointer">ব্যাকআপ রিস্টোর<input type="file" accept=".json" class="hide" onchange="restore(this)"></label><button class="btn red" onclick="resetAll()">সব ডেটা মুছুন</button></div></div>`;
+}
+function userForm(id){
+ const u=id?byId(DB.users,id):{role:'employee'};
+ modal(id?'ইউজার এডিট':'নতুন ইউজার',`<div class="g2">${field('নাম',`<input id="us_n" value="${esc(u.name||'')}">`)}${field('ইউজারনেম',`<input id="us_u" value="${esc(u.username||'')}">`)}${field('পাসওয়ার্ড',`<input id="us_p" value="${esc(u.password||'')}">`)}${field('ভূমিকা',`<select id="us_r">${opts([['employee','কর্মচারী'],['admin','অ্যাডমিন']],u.role)}</select>`)}</div>`,()=>{
+  const o={name:val('us_n').trim(),username:val('us_u').trim(),password:val('us_p'),role:val('us_r')};
+  if(!o.name||!o.username||!o.password)return toast('সব ঘর পূরণ করুন'),false;
+  if(DB.users.some(x=>x.username===o.username&&x.id!==id))return toast('এই ইউজারনেম আগে থেকেই আছে'),false;
+  if(id){if(id===ME.id&&o.role!=='admin')return toast('নিজের অ্যাডমিন ভূমিকা বদলানো যাবে না'),false;Object.assign(u,o)}else DB.users.push(Object.assign({id:uid()},o));
+  save();render();
+ });
+}
+function backup(){const b=new Blob([JSON.stringify(DB,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='purity-backup-'+today()+'.json';a.click()}
+function restore(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings||!d.products)throw 0;if(!confirm('বর্তমান সব ডেটা বদলে ব্যাকআপের ডেটা বসবে। এগিয়ে যাবেন?'))return;DB=d;migrate();save();logout();toast('রিস্টোর সম্পন্ন')}catch(e){toast('ফাইলটি সঠিক ব্যাকআপ নয়')}};r.readAsText(f)}
+function resetAll(){if(!confirm('সব ডেটা মুছে যাবে। নিশ্চিত?'))return;if(!confirm('শেষবার জিজ্ঞাসা: সত্যিই সব মুছবেন?'))return;DB=defaults();migrate();save();logout()}
+
+migrate();save();
+boot();
+
+/* ============ PWA: ইনস্টল ও অফলাইন ============ */
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const b=document.getElementById('installBtn');if(b)b.classList.remove('hide')});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;const b=document.getElementById('installBtn');if(b)b.classList.add('hide');toast('অ্যাপ ইনস্টল হয়েছে')});
+function installApp(){if(!deferredInstall)return;deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;document.getElementById('installBtn').classList.add('hide')})}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
+</script>
+</body>
+</html>
